@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5efff">
+  <meta name="description" content="Analyze a news article with a transparent, dataset-trained text classifier.">
+  <title>Detecting Fake News · SignalCheck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <div class="desk-leaves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <main class="page-wrap">
+    <header class="page-heading">
+      <p class="eyebrow">A calmer way to read the news</p>
+      <h1>Detecting Fake News</h1>
+      <p class="heading-note">Look beyond the headline. Follow the signal back to its source.</p>
+    </header>
+
+    <section class="browser-window" aria-label="SignalCheck news analysis workspace">
+      <div class="browser-bar">
+        <div class="window-controls" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="address-bar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5V4.8a3.5 3.5 0 0 1 7 0v1.7M3.5 6.5h9v7h-9z"/></svg><span>signalcheck.ai / article-review</span></div>
+        <div class="browser-mark" aria-hidden="true"><svg viewBox="0 0 32 24"><path d="M4 20a12 12 0 1 1 24 0H4Z"/><path d="m16 15 5-7M8 17l-2-1m8-7V6m10 11 2-1"/></svg></div>
+      </div>
+
+      <div class="app-toolbar">
+        <a class="brand" href="/" aria-label="SignalCheck home"><span class="brand-mark">s<span>·</span></span><span>signalcheck<small>READ WITH CONTEXT</small></span></a>
+        <div class="top-nav" role="navigation" aria-label="Main navigation">
+          <button class="nav-link is-active" type="button" data-view-target="analyze">Analyze</button>
+          <button class="nav-link" type="button" data-view-target="history">History <span id="historyCount" class="nav-count">0</span></button>
+        </div>
+        <div class="model-indicator"><span class="model-dot"></span><span id="modelStatusText">Checking model</span></div>
+      </div>
+
+      <section id="analyzeView" class="workspace-view is-visible" aria-labelledby="workspaceTitle">
+        <div class="analysis-grid">
+          <aside class="score-rail">
+            <p class="rail-label">MODEL SCORE</p>
+            <div class="gauge-wrap" role="img" aria-label="Model score gauge">
+              <svg class="gauge" viewBox="0 0 240 130" aria-hidden="true">
+                <path class="gauge-base" d="M22 112 A98 98 0 0 1 218 112"/>
+                <path class="gauge-color" d="M22 112 A98 98 0 0 1 218 112"/>
+                <g class="gauge-ticks"><path d="M22 112l-7 0M29 78l-6-3M48 49l-5-5M78 29l-3-7M120 20v-8M162 29l3-7M192 49l5-5M211 78l6-3M218 112h7"/></g>
+                <line id="gaugeNeedle" class="gauge-needle" x1="120" y1="112" x2="120" y2="43"/>
+                <circle cx="120" cy="112" r="5" class="gauge-hub"/>
+              </svg>
+            </div>
+            <div class="score-readout"><strong id="scoreValue">—</strong><span>/10</span></div>
+            <p id="predictionLabel" class="prediction-label">AWAITING ARTICLE</p>
+            <p id="scoreSubtext" class="score-subtext">Your model assessment will appear here.</p>
+            <div class="rail-divider"></div>
+            <p class="rail-label">WORKSPACE</p>
+            <button class="rail-nav is-current" type="button" data-view-target="analyze"><span class="rail-icon">◎</span>New analysis</button>
+            <button class="rail-nav" type="button" data-view-target="history"><span class="rail-icon">◷</span>Past analyses</button>
+            <div class="rail-foot"><span class="mini-mark">s.</span><span><small>MADE FOR</small><strong>Curious readers</strong></span></div>
+          </aside>
+
+          <div class="article-column">
+            <div class="section-heading"><div><p class="section-kicker">YOUR READING DESK</p><h2 id="workspaceTitle">Take a closer look</h2></div><span id="resultChip" class="result-chip" hidden></span></div>
+            <form id="analysisForm" class="article-form">
+              <label for="headline">Headline <span class="optional">OPTIONAL</span></label>
+              <input id="headline" name="title" maxlength="500" placeholder="Paste the article headline" autocomplete="off">
+              <div class="article-paper">
+                <div class="paper-meta"><span class="paper-dot"></span> ARTICLE TEXT <span id="characterCount">0 / 30,000</span></div>
+                <textarea id="articleText" name="text" maxlength="30000" rows="12" placeholder="Paste a full article or enter a headline and a few sentences to begin…"></textarea>
+                <div class="paper-bottom"><span>Tip: include the full text for a more useful pattern match.</span><button id="pasteButton" class="text-action" type="button">Paste text</button></div>
+              </div>
+              <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+              <div class="form-actions"><button id="clearButton" class="button button-quiet" type="button">Clear text</button><button id="analyzeButton" class="button button-primary" type="submit"><span class="button-label">Analyze article</span><span class="button-spinner" aria-hidden="true"></span><span aria-hidden="true">↗</span></button></div>
+            </form>
+
+            <section id="resultPanel" class="result-panel" aria-live="polite" hidden>
+              <div class="result-heading"><div><p class="section-kicker">PATTERN ASSESSMENT</p><h3 id="resultTitle">Analysis complete</h3></div><button id="copyResultButton" class="button button-quiet button-small" type="button">Copy summary</button></div>
+              <p id="resultExplanation" class="result-explanation"></p>
+              <div id="signalList" class="signal-list"></div>
+              <section class="reviewed-article" aria-labelledby="reviewedArticleTitle">
+                <div class="reviewed-article-heading"><div><p class="section-kicker">FULL SUBMISSION</p><h4 id="reviewedArticleTitle">Original submitted text</h4></div><span class="original-badge">PRESERVED</span></div>
+                <p id="articleFlag" class="article-flag" hidden><span class="flag-icon" aria-hidden="true">!</span><span><strong>Potentially misleading content</strong><small>The model flags the whole article. It does not identify individual misleading sentences.</small></span></p>
+                <p class="original-article"><span id="articleHighlight" class="article-highlight" tabindex="0"></span></p>
+              </section>
+              <p class="disclaimer">This score reflects the model’s learned patterns, not the probability that the article is true. It is not a fact check.</p>
+            </section>
+          </div>
+
+          <aside class="source-rail">
+            <div class="source-card">
+              <div class="source-card-heading"><span class="source-icon">⌕</span><span><strong>Compare coverage</strong><small>Open this headline in other sources</small></span></div>
+              <div class="source-links">
+                <a class="source-link" id="googleNewsLink" href="https://news.google.com" target="_blank" rel="noopener noreferrer"><span class="verified">✦</span>Google News <span>↗</span></a>
+                <a class="source-link" id="reutersLink" href="https://www.reuters.com" target="_blank" rel="noopener noreferrer"><span class="verified">✦</span>Reuters <span>↗</span></a>
+                <a class="source-link" id="bbcLink" href="https://www.bbc.com/news" target="_blank" rel="noopener noreferrer"><span class="verified">✦</span>BBC News <span>↗</span></a>
+              </div>
+              <p class="source-footnote">These links search external reporting. Always review the sources yourself.</p>
+            </div>
+            <div class="context-card"><span class="context-sparkle">✳</span><p class="section-kicker">A NOTE ON THE SCORE</p><p>The model looks for language patterns it learned from labeled articles. Check the reporting, publisher, and date before drawing a conclusion.</p><a href="https://onlineacademiccommunity.uvic.ca/isot/2022/11/27/fake-news-detection-datasets/" target="_blank" rel="noopener noreferrer">About the training data <span>↗</span></a></div>
+            <div class="dataset-badge"><span class="dataset-mark">✳</span><span><strong>Evidence starts elsewhere.</strong><small>Use this as a reading aid, not the final word.</small></span></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="historyView" class="workspace-view history-view" aria-labelledby="historyTitle" hidden>
+        <div class="history-heading"><div><p class="section-kicker">YOUR READING DESK</p><h2 id="historyTitle">Previous analyses</h2><p>Recent articles analyzed on this device.</p></div><button id="clearHistoryButton" class="button button-quiet" type="button">Clear history</button></div>
+        <div class="stat-cards">
+          <article class="stat-card"><span class="stat-icon">↗</span><small>TOTAL ANALYZED</small><strong id="totalStat">0</strong></article>
+          <article class="stat-card stat-real"><span class="stat-icon">✓</span><small>LIKELY REAL</small><strong id="realStat">0</strong></article>
+          <article class="stat-card stat-fake"><span class="stat-icon">!</span><small>LIKELY FAKE</small><strong id="fakeStat">0</strong></article>
+        </div>
+        <div class="history-table-wrap"><div class="history-table-heading"><strong>Recent articles</strong><span>Most recent first</span></div><div id="historyList" class="history-list"></div></div>
+      </section>
+
+      <footer class="app-footer"><span>SignalCheck <span class="footer-dot">·</span> An independent reading aid</span><span>Predictions are model-based assessments, not verified facts.</span></footer>
+    </section>
+    <p class="page-note">Curiosity is a good first step. Verification takes more.</p>
+  </main>
+</body>
+</html>
+

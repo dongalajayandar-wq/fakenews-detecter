@@ -1,0 +1,68 @@
+{
+  "model": "TF-IDF + Logistic Regression",
+  "dataset": "ISOT Fake News Dataset",
+  "dataset_source": "https://onlineacademiccommunity.uvic.ca/isot/2022/11/27/fake-news-detection-datasets/",
+  "dataset_sha256": {
+    "True.csv": "ba0844414a65dc6ae7402b8eee5306da24b6b56488d6767135af466c7dcb2775",
+    "Fake.csv": "bebf8bcfe95678bf2c732bf413a2ce5f621af0102c82bf08083b2e5d3c693d0c"
+  },
+  "records": 39100,
+  "class_counts": {
+    "REAL": 21195,
+    "FAKE": 17905
+  },
+  "test_metrics": {
+    "accuracy": 0.9926,
+    "precision_macro": 0.9928,
+    "recall_macro": 0.9923,
+    "f1_macro": 0.9925,
+    "labels": [
+      "FAKE",
+      "REAL"
+    ],
+    "confusion_matrix": [
+      [
+        3542,
+        39
+      ],
+      [
+        19,
+        4220
+      ]
+    ],
+    "classification_report": {
+      "FAKE": {
+        "precision": 0.9946644201067116,
+        "recall": 0.9891091873778274,
+        "f1-score": 0.991879025483058,
+        "support": 3581.0
+      },
+      "REAL": {
+        "precision": 0.9908429208734445,
+        "recall": 0.995517810804435,
+        "f1-score": 0.9931748646740409,
+        "support": 4239.0
+      },
+      "accuracy": 0.9925831202046036,
+      "macro avg": {
+        "precision": 0.9927536704900781,
+        "recall": 0.9923134990911312,
+        "f1-score": 0.9925269450785494,
+        "support": 7820.0
+      },
+      "weighted avg": {
+        "precision": 0.9925928938599315,
+        "recall": 0.9925831202046036,
+        "f1-score": 0.9925814631212392,
+        "support": 7820.0
+      }
+    },
+    "test_records": 7820
+  },
+  "random_state": 42,
+  "trained_at": "2026-12-06T07:54:13+00:00",
+  "input_columns": {
+    "title": "title",
+    "text": "text"
+  }
+}
